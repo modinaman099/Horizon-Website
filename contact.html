@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0E1418" />
+    <title>Let’s talk — Horizon</title>
+    <link rel="icon" href="./horizon-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body class="contact">
+    <header class="nav">
+      <a class="nav-brand" href="./index.html"><img class="nav-mark" src="./horizon-mark.svg" alt="" /><span>Horizon</span></a>
+      <a class="nav-back" href="./index.html">Back to site</a>
+    </header>
+    <main>
+      <div>
+        <h1>Let’s talk about your next project.</h1>
+        <p class="intro">Tell us what you are working on and where you need help.</p>
+        <ol class="next">
+          <li><span>1</span>You tell us what you need</li>
+          <li><span>2</span>Our system drafts it</li>
+          <li><span>3</span>A professional audits and signs it</li>
+          <li><span>4</span>You get finished work</li>
+        </ol>
+      </div>
+      <!-- static HTML on purpose: Netlify finds the form at deploy time and collects the submissions -->
+      <form class="form" name="contact" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="website">
+        <input type="hidden" name="form-name" value="contact" />
+        <p hidden><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+        <div class="full">
+          <h2>Project enquiry</h2>
+          <p class="note">Fields marked * are required.</p>
+        </div>
+        <label>Full name *<input name="name" autocomplete="name" maxlength="100" required /></label>
+        <label>Company *<input name="company" autocomplete="organization" maxlength="150" required /></label>
+        <label>Work email *<input type="email" name="email" autocomplete="email" maxlength="200" required /></label>
+        <label>Phone number<input type="tel" name="phone" autocomplete="tel" maxlength="30" /></label>
+        <label class="full">What do you need help with?
+          <select name="service">
+            <option value="">Select a service</option>
+            <option>Tender discovery and analysis</option>
+            <option>Floor plans, interior design and 3D models</option>
+            <option>MEP BIM models</option>
+            <option>Material estimate and BOQ</option>
+            <option>Procurement assistance</option>
+            <option>Tender filing</option>
+            <option>Phase-wise execution plan</option>
+            <option>Not sure yet</option>
+          </select>
+        </label>
+        <label class="full">Project details *<textarea name="message" maxlength="5000" required></textarea></label>
+        <button class="btn full" type="submit">Send enquiry</button>
+      </form>
+    </main>
+  </body>
+</html>
