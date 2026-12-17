@@ -530,66 +530,25 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .s-glyph .g-in { opacity: 0.55; }
 
 /* --------------------------------------------------------------- loop */
-.loop { margin-top: 0; }
+/* one line runs through the four steps and changes hand: asked for, measured out, signed, delivered */
+/* stacked on a phone: more room between steps than between a piece and its own label */
+.loop { display: grid; gap: 34px; margin-top: clamp(20px, 4vh, 52px); }
 
-.loop li {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 18px 0;
-  border-top: 1px solid var(--rule);
-}
+.loop-line { display: block; width: 100%; height: auto; color: var(--ink); }
+.loop-line .sig { stroke: var(--accent); }
 
-.loop li:last-child { border-bottom: 1px solid var(--rule); }
+/* drawn left to right when it comes on screen */
+[data-draw] { clip-path: inset(0 100% 0 0); transition: clip-path 0.7s linear; }
+.in > [data-draw] { clip-path: inset(0); }
+
+.loop p { display: flex; align-items: baseline; gap: 14px; }
 
 .loop-no { font-size: 0.85rem; color: var(--accent); }
 
-.loop-name { font-size: clamp(1.1rem, 3.4vw, 1.5rem); font-weight: 700; letter-spacing: -0.02em; }
+.loop-name { font-size: clamp(1.1rem, 3.4vw, 1.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; text-wrap: balance; }
 
-.loop-back { margin-top: 20px; font-size: 0.88rem; color: var(--teal); }
+.loop-back { margin-top: clamp(26px, 5vh, 44px); font-size: 0.88rem; color: var(--teal); }
 
-.loop-wrap { display: grid; gap: 30px; margin-top: clamp(30px, 6vh, 52px); }
-
-.loop li { animation: lit 9s linear infinite; }
-
-/* each stage lights as the mark on the ring passes its station */
-@keyframes lit {
-  0%, 20% { color: var(--accent); }
-  24%, 100% { color: var(--ink); }
-}
-
-.loop-fig {
-  position: relative;
-  order: -1;
-  width: min(100%, 230px);
-  margin: 0 auto;
-}
-
-.loop-svg { display: block; width: 100%; }
-
-.loop-svg .ld-ring { stroke: var(--ink); stroke-width: 1; opacity: 0.55; }
-.loop-svg .ld-inner { stroke: var(--ink); opacity: 0.25; }
-.loop-svg .ld-arrow { stroke: var(--ink); stroke-width: 1.3; opacity: 0.55; }
-.loop-svg .ld-station circle { fill: var(--paper); stroke: var(--accent); stroke-width: 1.3; }
-.loop-svg .ld-station text { fill: var(--accent); font-family: var(--mono); font-size: 13px; }
-
-.loop-svg .ld-orbit {
-  fill: var(--accent);
-  transform-box: view-box;
-  transform-origin: 180px 180px;
-  animation: orbit 9s linear infinite;
-}
-
-@keyframes orbit { to { transform: rotate(360deg); } }
-
-.loop-mark {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 26%;
-  color: var(--accent-soft);
-  transform: translate(-50%, -62%);
-}
 .loop-back span { color: var(--accent); margin-right: 8px; }
 
 /* -------------------------------------------------------------- close */
@@ -773,8 +732,11 @@ footer .credit a { color: rgba(244, 241, 235, 0.72); }
   /* the drawing sheet leads: full width, sample beside its text */
   .plate-wide { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 34px; align-items: center; }
 
-  .loop-wrap { grid-template-columns: 1fr minmax(260px, 340px); gap: 60px; align-items: center; }
-  .loop-fig { width: 100%; order: 0; }
+  /* side by side the four pieces join into one line, and draw in turn */
+  .loop { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+  .loop [data-draw] { transition-delay: calc(var(--i) * 0.7s); }
+  .loop p { margin-top: 6px; padding-right: 28px; }
+  .loop-name { font-size: clamp(1.05rem, 1.9vw, 1.4rem); }
 }
 
 /* --------------------------------------------------- reduced motion */
@@ -787,7 +749,7 @@ footer .credit a { color: rgba(244, 241, 235, 0.72); }
   .hc { transform: rotate(var(--r)); transition: none; }
   .who button { transition: none; }
   .ai-dot, .scroll-hint::after { animation: none; }
-  .loop li, .loop-svg .ld-orbit { animation: none; }
+  [data-draw] { clip-path: none; transition: none; }
   .btn { transition: none; }
 }
 
