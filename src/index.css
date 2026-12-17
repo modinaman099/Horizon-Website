@@ -20,6 +20,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* several hidden things are grids, which would otherwise win */
 
 /* a faint tooth on the paper */
 body::before {
@@ -33,7 +34,7 @@ body::before {
 }
 
 html { scroll-behavior: smooth; }
-#make { scroll-margin-top: 30px; } /* its padding is too short to clear the fixed nav */
+.plate { scroll-margin-top: 96px; } /* clear the fixed nav when a hero card jumps here */
 
 body {
   margin: 0;
@@ -51,6 +52,7 @@ h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -0.028em; line-height:
 h1 { font-size: clamp(2.15rem, 7.6vw, 4.6rem); }
 h2 { font-size: clamp(2.1rem, 5vw, 3.6rem); line-height: 1.04; text-wrap: balance; }
 h3 { font-size: 1.1rem; letter-spacing: -0.012em; }
+h4 { margin: 0; font-weight: 700; letter-spacing: -0.012em; line-height: 1.1; }
 
 p { margin: 0; }
 a { color: inherit; }
@@ -68,8 +70,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .measure { max-width: 19ch; }
 
 /* ----------------------------------------------------------- the mono */
-.kicker, .btn, .s-no, .points, .loop-no,
-.loop-back, .sheet-span {
+.kicker, .btn, .loop-no,
+.loop-back {
   font-family: var(--mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -92,7 +94,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .btn-light { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .btn-light:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--paper); }
 
-.btn:focus-visible, .pill:focus-visible, .nav a:focus-visible {
+.btn:focus-visible, .nav a:focus-visible, .hc:focus-visible, .chain-sheet:focus-visible, .who button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -163,7 +165,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .walk {
   --p: 0;
   position: relative;
-  height: 560vh;
+  height: 440vh;
   background: var(--ink);
 }
 
@@ -173,9 +175,12 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   height: 100vh;
   height: 100svh;
   overflow: hidden;
+  /* card width: as wide as the side margins allow, and never so tall that four of them overflow the screen */
+  --cw: min(17vw, 250px, calc((100svh - 320px) * 0.4));
+  --edge: clamp(12px, 3vw, 44px);
 }
 
-/* a slow push into the room while it builds */
+/* a slow push into the room while the cards land */
 .walk-cam {
   position: absolute;
   inset: 0;
@@ -191,17 +196,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   height: 100%;
   object-fit: cover;
   object-position: 50% 50%;
-  opacity: clamp(0, (var(--p) - var(--a)) / 0.06, 1);
 }
-
-.walk-frame:first-child { opacity: 1; }
 
 /* dark at the top for the nav; dark at the bottom only while there is text to read */
 .walk-shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(6, 10, 14, 0.55) 0%, rgba(6, 10, 14, 0) 22%),
+    linear-gradient(180deg, rgba(6, 10, 14, 0.78) 0%, rgba(6, 10, 14, 0.42) 11%, rgba(6, 10, 14, 0) 27%),
     linear-gradient(0deg, rgba(6, 10, 14, 0.85) 0%, rgba(6, 10, 14, 0.35) 42%, rgba(6, 10, 14, 0) 70%);
   background-size: 100% 100%, 100% calc(100% * max(clamp(0, 1 - var(--p) / 0.1, 1), clamp(0, (var(--p) - 0.8) / 0.08, 1)) + 1px);
   background-repeat: no-repeat;
@@ -212,6 +214,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   position: absolute;
   inset: 0;
   color: #fff;
+  pointer-events: none; /* the cards underneath are links */
 }
 
 .beat-1 {
@@ -300,12 +303,72 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   100% { transform: scaleY(1); opacity: 0; }
 }
 
-/* the line, once the room is done */
+/* the deliverables, landing in two stacks either side of the room */
+.hc-col {
+  position: absolute;
+  top: 78px;
+  bottom: 24px;
+  width: var(--cw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.hc-l { left: var(--edge); }
+.hc-r { right: var(--edge); }
+
+.hc-cap, .hc { --q: clamp(0, (var(--p) - var(--a)) / 0.06, 1); opacity: var(--q); }
+
+.hc-cap {
+  /* on its own dark label: the room behind is mostly white wall */
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  font-size: clamp(0.74rem, 1.2vw, 0.95rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.hc {
+  --dx: -50px;
+  display: block;
+  visibility: hidden;
+  padding: 5px 5px 0;
+  background: #fffdf8;
+  border-radius: 3px;
+  box-shadow: 0 22px 34px -18px rgba(6, 10, 14, 0.7), 0 2px 6px rgba(6, 10, 14, 0.25);
+  color: var(--ink);
+  text-decoration: none;
+  transform: translate3d(calc((1 - var(--q)) * var(--dx)), calc((1 - var(--q)) * 28px), 0) rotate(var(--r));
+}
+
+.hc-r .hc { --dx: 50px; }
+.hc.on { visibility: visible; }
+.hc:hover { rotate: -1deg; scale: 1.03; }
+.hc { transition: rotate 0.25s var(--ease), scale 0.25s var(--ease); }
+
+.hc .sm { border: 1px solid var(--rule); }
+
+.hc-name {
+  display: block;
+  padding: 5px 2px 6px;
+  font-size: clamp(0.68rem, 1vw, 0.82rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* the line, once every card is down: it sits in the gap between the two stacks */
 .beat-3 {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding-bottom: clamp(40px, 10vh, 100px);
+  align-items: center;
+  padding: 0 calc(var(--cw) + var(--edge) * 2) clamp(34px, 8vh, 84px);
   --q: clamp(0, (var(--p) - 0.84) / 0.08, 1);
   visibility: hidden;
 }
@@ -313,16 +376,25 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .walk[data-beat='3'] .beat-3 { visibility: visible; }
 
 .end-line {
-  max-width: 18ch;
-  font-size: clamp(2.4rem, 8vw, 6.2rem);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  text-shadow: 0 4px 46px rgba(0, 0, 0, 0.45);
+  max-width: 17ch;
+  font-size: clamp(1.9rem, 3.7vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-align: center;
+  text-shadow: 0 4px 46px rgba(0, 0, 0, 0.6);
   opacity: var(--q);
   transform: translateY(calc((1 - var(--q)) * 30px));
 }
 
-.end-line span { display: block; color: var(--gold-light); }
+/* on a phone the stacks nearly meet, so the line gets its own strip under them */
+@media (max-width: 759px) {
+  .walk-stage { --cw: min(42vw, calc((100svh - 410px) * 0.4)); --edge: 12px; }
+  .hc-col { top: 70px; bottom: 150px; gap: 9px; }
+  .hc { padding: 4px 4px 0; }
+  .hc-name { padding: 4px 1px 5px; }
+  .beat-3 { padding: 0 20px 26px; }
+  .end-line { font-size: clamp(1.45rem, 6.2vw, 2rem); }
+}
 
 /* the horizon: a hairline that draws itself across the page */
 .rule-glow {
@@ -347,52 +419,83 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 
 
-/* ------------------------------------------------- what we make sheet */
-.sheet { padding: clamp(44px, 7vh, 80px) 0 clamp(40px, 7vh, 80px); }
-
-.sheet-top { margin-bottom: clamp(28px, 5vh, 50px); }
-.sheet-top h2 { max-width: 16ch; }
-
-.sheet-span {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 22px;
-  font-size: 0.85rem;
-  color: var(--teal);
+/* a phone on its side is too short for seven cards: show the room and the line, and scroll less */
+@media (max-height: 520px) {
+  .walk { height: 220vh; }
+  .wordmark { font-size: clamp(3rem, 22vh, 5rem); } /* sized by width it would run up under the nav */
+  .hc-col { display: none; }
+  .walk-shade { background-color: rgba(6, 10, 14, 0.28); } /* the text covers most of a short screen, so dim the whole room */
+  .beat-3 { padding: 0 20px 22px; }
 }
 
-.span-rule {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(90deg, var(--teal), rgba(59, 111, 124, 0.18));
-}
+/* ------------------------------------------------------- who it is for */
+.who { display: grid; gap: 12px; margin-top: clamp(28px, 5vh, 46px); }
 
-/* the schedule: every stage and every deliverable, always on the page */
-.sched > li {
+.who button {
   display: grid;
+  align-content: start;
   gap: 10px;
-  padding: 26px 0;
-  border-top: 1px solid var(--rule);
+  padding: 22px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s, border-color 0.25s;
 }
 
-.sched > li:last-child { border-bottom: 1px solid var(--rule); }
+.who button:hover { border-color: var(--ink); }
+.who button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
-.s-id { display: flex; align-items: center; gap: 14px; }
+.who-name { font-weight: 700; color: var(--accent); }
+.who button[aria-pressed='true'] .who-name { color: var(--gold-light); }
+.who-promise { font-size: clamp(1.3rem, 2.3vw, 1.65rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.025em; }
+.who-text { color: var(--ink-70); font-size: 0.98rem; }
+.who button[aria-pressed='true'] .who-text { color: rgba(244, 241, 235, 0.78); }
+.who-note { margin-top: 16px; color: var(--ink-70); font-size: 0.95rem; }
 
-.s-no { font-size: 0.85rem; color: var(--accent); }
+/* -------------------------------------------------------- what you get */
+.get { padding: clamp(20px, 4vh, 40px) 0 clamp(40px, 7vh, 80px); }
 
-.s-glyph { width: 30px; transition: transform 0.4s var(--ease); }
-.sched > li:hover .s-glyph { transform: translateY(-3px) rotate(-3deg); }
-.sched > li:hover .s-glyph .g-in { opacity: 0.9; }
-.sched > li:hover .s-glyph .g-in path,
-.sched > li:hover .s-glyph .g-in circle { stroke: var(--accent); }
+.grp { margin-top: clamp(44px, 8vh, 80px); }
 
-.s-name { font-size: clamp(1.15rem, 3vw, 1.45rem); }
+.grp-title {
+  padding-top: 16px;
+  border-top: 1px solid var(--ink);
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  letter-spacing: -0.03em;
+}
+
+.grp-note { margin-top: 8px; max-width: 52ch; color: var(--ink-70); font-size: 0.95rem; }
+
+.plates { display: grid; gap: 40px 34px; margin-top: clamp(22px, 4vh, 34px); }
+
+.plate { display: grid; gap: 18px; align-content: start; }
+
+/* a sample: a sheet of paper lying on the page */
+.fig {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fffdf8;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: 0 26px 40px -28px rgba(14, 20, 24, 0.5), 0 2px 5px rgba(14, 20, 24, 0.06);
+}
+
+/* figures are spaced out a little: at small sizes a tight decimal point disappears and ₹47.70 reads as ₹4770 */
+.sm { display: block; width: 100%; height: auto; font-family: var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.sm .m { font-family: var(--mono); }
+
+.s-glyph { width: 34px; }
+.s-name { font-size: clamp(1.15rem, 2.4vw, 1.4rem); }
 
 .s-items {
   display: grid;
   gap: 6px 30px;
+  margin-top: 14px;
   color: var(--ink-70);
   font-size: 0.95rem;
 }
@@ -406,83 +509,25 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--accent);
 }
 
-/* -------------------------------------------------------------- chain */
-.chain { position: relative; margin-top: clamp(34px, 6vh, 60px); }
-
-/* the connector the work travels along: vertical on a phone, across on desktop */
-.chain-track {
-  position: absolute;
-  left: 31px;
-  top: 20px;
-  bottom: 20px;
-  width: 1px;
-  background: var(--rule);
-}
-
-.chain-dot {
-  position: absolute;
-  left: -3px;
-  top: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(185, 83, 44, 0.14);
-  animation: travel-y 6s cubic-bezier(0.6, 0, 0.4, 1) infinite;
-}
-
-@keyframes travel-x {
-  0% { left: 0; opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { left: 100%; opacity: 0; }
-}
-
-@keyframes travel-y {
-  0% { top: 0; opacity: 0; }
-  8% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
-}
-
-.chain ol { position: relative; display: grid; gap: 18px; }
-
-.chain li { display: flex; align-items: center; gap: 22px; }
-
-.chain-name {
-  font-size: clamp(1.2rem, 4vw, 1.6rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.points {
-  display: flex;
-  gap: 28px;
-  margin-top: 30px;
-  font-size: 0.9rem;
-  color: var(--accent);
-}
+/* the file format the work arrives in */
+.s-how { margin-top: 14px; font-size: 0.92rem; font-weight: 700; }
 
 /* ------------------------------------------------------------ glyphs */
-.s-glyph, .chain-glyph {
+.s-glyph {
   flex: none;
   color: var(--ink);
 }
 
-.s-glyph path, .s-glyph circle,
-.chain-glyph path, .chain-glyph circle {
+.s-glyph path, .s-glyph circle {
   stroke: currentColor;
   stroke-width: 1.3;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-/* the sheet itself is filled, so the connector passes behind it */
-.s-glyph .g-sheet, .chain-glyph .g-sheet { fill: var(--paper); }
-.s-glyph .g-back, .chain-glyph .g-back { fill: none; opacity: 0.5; }
-.s-glyph .g-in, .chain-glyph .g-in { opacity: 0.55; }
-
-.chain-glyph { width: 64px; }
+.s-glyph .g-sheet { fill: var(--paper); }
+.s-glyph .g-back { fill: none; opacity: 0.5; }
+.s-glyph .g-in { opacity: 0.55; }
 
 /* --------------------------------------------------------------- loop */
 .loop { margin-top: 0; }
@@ -658,96 +703,56 @@ footer .credit a { color: rgba(244, 241, 235, 0.72); }
 
 .lead { margin-top: 22px; max-width: 40ch; color: var(--ink-70); font-size: clamp(1rem, 2.2vw, 1.12rem); }
 
-.desk-grid { display: grid; gap: 34px; }
-.desk h2 { max-width: 15ch; }
-.desk-out { margin-top: 26px; font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; letter-spacing: -0.025em; color: var(--accent); }
-.desk-after { margin-top: 12px; max-width: 38ch; font-size: clamp(1.02rem, 2.2vw, 1.15rem); color: var(--ink); }
-.desk-hint { margin-top: 6px; font-family: var(--mono); font-size: 0.85rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink); text-align: center; }
-
-.pp-stage {
-  --cw: clamp(84px, 8.6vw, 118px);
-  position: relative;
-  height: clamp(380px, 52vh, 520px);
-  perspective: 1100px;
-  touch-action: pan-y;
-}
-
-/* the whole desk leans a little toward the pointer */
-.pp-world {
-  position: absolute;
-  inset: 4% var(--cw) calc(var(--cw) * 1.25) 0;
-  transform-style: preserve-3d;
-  transform: rotateX(calc(6deg - var(--my, 0) * 7deg)) rotateY(calc(var(--mx, 0) * 9deg));
-  transition: transform 0.7s var(--ease);
-}
-
-.pp {
-  position: absolute;
-  width: var(--cw);
-  transform-style: preserve-3d;
-  transform: translateZ(var(--z)) rotate(var(--r));
-}
-
-.pp-float {
-  transform-style: preserve-3d;
-  animation: roam 11s ease-in-out var(--d) infinite alternate;
-}
-
-@keyframes roam {
-  0%   { transform: translate3d(0, 0, 0) rotateX(0) rotateY(0) rotateZ(0); }
-  50%  { transform: translate3d(12px, -16px, 34px) rotateX(12deg) rotateY(-14deg) rotateZ(3deg); }
-  100% { transform: translate3d(-10px, 10px, -12px) rotateX(-7deg) rotateY(11deg) rotateZ(-2deg); }
-}
-
-.pp-face {
-  display: grid;
-  gap: 3px;
-  padding: 12px 12px 11px;
-  background: #fffdf8;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
-  box-shadow: 0 22px 34px -20px rgba(14, 20, 24, 0.4), 0 2px 5px rgba(14, 20, 24, 0.06);
-  will-change: transform;
-  user-select: none;
-}
-
-.pp-glyph { width: 34px; margin-bottom: 8px; }
-.pp-glyph path, .pp-glyph circle { fill: none; stroke: var(--ink); stroke-width: 1.3; }
-.pp-glyph .g-sheet { fill: var(--paper); }
-.pp-glyph .g-in { opacity: 0.6; }
-.pp-label { font-size: 0.8rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
-.pp-who { font-family: var(--mono); font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-70); }
-
 /* ---------------------------------------------------------- services */
 .s-desc { margin-top: 8px; max-width: 42ch; color: var(--ink-70); font-size: 0.98rem; }
 
-/* -------------------------------------------------------------- cost */
-.cost { display: grid; gap: 0; margin-top: clamp(30px, 6vh, 52px); }
-.cost li { padding: 22px 0; border-top: 1px solid var(--rule); }
-.cost li p { margin-top: 8px; color: var(--ink-70); max-width: 34ch; }
-.cost h3 { font-size: clamp(1.1rem, 2.4vw, 1.3rem); }
-.cost .cost-us { margin-top: 12px; padding: 24px 22px; border: 0; border-radius: 4px; background: var(--ink); color: var(--paper); }
-.cost .cost-us p { color: rgba(244, 241, 235, 0.78); }
-.cost-mark { width: 42px; color: var(--accent-soft); margin-bottom: 14px; }
+/* --------------------------------------------------- for contractors */
+/* the three usual ways are quiet rows; ours is the one solid block beside them */
+.ways { display: grid; gap: 16px; margin-top: clamp(30px, 6vh, 52px); }
+.ways-list li { padding: 20px 0; border-top: 1px solid var(--rule); }
+.ways-list li:last-child { border-bottom: 1px solid var(--rule); }
+.ways h3 { font-size: clamp(1.1rem, 2.4vw, 1.3rem); }
+.ways p { margin-top: 8px; max-width: 38ch; color: var(--ink-70); }
+.ways-us { display: grid; gap: 22px; padding: 24px 22px; border-radius: 4px; background: var(--ink); color: var(--paper); }
+.ways .ways-us p { color: rgba(244, 241, 235, 0.78); }
+.ways-mark { width: 54px; color: var(--accent-soft); }
+
+/* one bid passing down the line: each sheet points at the next */
+.chain-head { margin-top: clamp(48px, 9vh, 92px); max-width: 24ch; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -0.03em; }
+.chain { --gap: 34px; display: grid; gap: var(--gap); margin-top: clamp(24px, 4vh, 36px); }
+.chain li { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 18px; align-items: center; }
+.chain-sheet { position: relative; display: block; }
+.chain-cap { color: var(--ink-70); font-size: 0.95rem; line-height: 1.35; }
+.chain-cap b { display: block; color: var(--ink); font-size: 1.05rem; letter-spacing: -0.012em; }
+
+/* the connector: a line across the gap, ending in the same open arrow the loop diagram uses */
+.chain li:not(:last-child) .chain-sheet::before,
+.chain li:not(:last-child) .chain-sheet::after { content: ''; position: absolute; }
+.chain .chain-sheet::before { left: 50%; top: calc(100% + 6px); height: calc(var(--gap) - 12px); border-left: 1px solid var(--ink-45); }
+.chain .chain-sheet::after {
+  left: calc(50% - 3.5px);
+  top: calc(100% + var(--gap) - 14px);
+  width: 7px;
+  height: 7px;
+  border: solid var(--ink-45);
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+}
 
 @media (min-width: 760px) {
-  .desk-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
-  .cost { grid-template-columns: repeat(4, 1fr); gap: 0 26px; align-items: stretch; }
-  .cost li { padding: 26px 0 0; }
-  .cost .cost-us { margin-top: 0; padding: 26px 24px; }
+  .ways { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 44px; }
+  .ways-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: baseline; padding: 24px 0; }
+  .ways-list p { margin-top: 0; }
+  /* the mark sits at the top of the block and the offer at its foot */
+  .ways-us { align-content: space-between; padding: 28px; }
 }
 
-@media (max-width: 759px) {
-  .pp-stage { --cw: 72px; height: 410px; }
-  .pp-face { padding: 9px 9px 8px; }
-  .pp-glyph { width: 24px; margin-bottom: 6px; }
-  .pp-label { font-size: 0.68rem; }
-  .pp-who { font-size: 0.46rem; letter-spacing: 0.06em; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pp-float { animation: none; }
-  .pp-world { transition: none; }
+/* five sheets side by side need the room; a tablet keeps the phone's column */
+@media (min-width: 1000px) {
+  .chain { --gap: 46px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .chain li { grid-template-columns: none; gap: 14px; align-content: start; }
+  .chain .chain-sheet::before { left: calc(100% + 8px); top: 50%; width: calc(var(--gap) - 16px); height: 0; border-left: 0; border-top: 1px solid var(--ink-45); }
+  .chain .chain-sheet::after { left: calc(100% + var(--gap) - 16px); top: calc(50% - 3.5px); rotate: -45deg; }
 }
 
 /* ------------------------------------------------------------ reveals */
@@ -759,38 +764,17 @@ footer .credit a { color: rgba(244, 241, 235, 0.72); }
 
 [data-reveal].in { opacity: 1; transform: none; }
 
-@media (max-width: 759px) {
-  .sheet { padding-top: 54px; }
-  /* keep the drawing clear of the headline on a narrow screen */
-}
-
 /* -------------------------------------------------------------- wide */
 @media (min-width: 760px) {
   .nav-links { display: flex; gap: clamp(20px, 2.6vw, 36px); }
 
-  .sched > li {
-    grid-template-columns: 64px minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: 0 34px;
-    align-items: start;
-    padding: 30px 0;
-  }
-
-  .s-no { padding-top: 0.4em; }
-  .s-items { grid-template-columns: repeat(2, 1fr); }
-
-  /* runs from the first sheet's centre to the last one's */
-  .chain-track { left: 32px; right: calc(20% - 48px); top: 40px; bottom: auto; width: auto; height: 1px; }
-  .chain-dot { top: -3px; animation-name: travel-x; }
-  .chain ol { grid-template-columns: repeat(5, 1fr); gap: 20px; }
-  .chain li { flex-direction: column; align-items: flex-start; gap: 18px; }
-  .chain-glyph { width: 64px; }
-  .chain-name { font-size: clamp(1.05rem, 1.7vw, 1.4rem); }
+  .who { grid-template-columns: repeat(3, 1fr); }
+  .plates { grid-template-columns: repeat(2, 1fr); }
+  /* the drawing sheet leads: full width, sample beside its text */
+  .plate-wide { grid-column: 1 / -1; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 34px; align-items: center; }
 
   .loop-wrap { grid-template-columns: 1fr minmax(260px, 340px); gap: 60px; align-items: center; }
   .loop-fig { width: 100%; order: 0; }
-
-  .s-id { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .s-glyph { width: 34px; }
 }
 
 /* --------------------------------------------------- reduced motion */
@@ -799,8 +783,9 @@ footer .credit a { color: rgba(244, 241, 235, 0.72); }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
   .rule-glow { transform: scaleX(1); transition: none; }
   .sun { opacity: 1; transform: none; transition: none; }
-  .chain-dot { animation: none; opacity: 0; }
   .walk-cam, .beat-1, .end-line { transform: none; }
+  .hc { transform: rotate(var(--r)); transition: none; }
+  .who button { transition: none; }
   .ai-dot, .scroll-hint::after { animation: none; }
   .loop li, .loop-svg .ld-orbit { animation: none; }
   .btn { transition: none; }

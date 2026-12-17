@@ -33,19 +33,27 @@
           <p class="note">Fields marked * are required.</p>
         </div>
         <label>Full name *<input name="name" autocomplete="name" maxlength="100" required /></label>
-        <label>Company *<input name="company" autocomplete="organization" maxlength="150" required /></label>
-        <label>Work email *<input type="email" name="email" autocomplete="email" maxlength="200" required /></label>
+        <label>I am *
+          <select name="who" required>
+            <option value="">Select one</option>
+            <option>A contractor</option>
+            <option>An individual</option>
+            <option>An institute</option>
+          </select>
+        </label>
+        <label>Email *<input type="email" name="email" autocomplete="email" maxlength="200" required /></label>
         <label>Phone number<input type="tel" name="phone" autocomplete="tel" maxlength="30" /></label>
+        <label class="full">Company or institute<input name="company" autocomplete="organization" maxlength="150" /></label>
         <label class="full">What do you need help with?
           <select name="service">
             <option value="">Select a service</option>
-            <option>Tender discovery and analysis</option>
             <option>Floor plans, interior design and 3D models</option>
             <option>MEP BIM models</option>
             <option>Material estimate and BOQ</option>
             <option>Procurement assistance</option>
-            <option>Tender filing</option>
             <option>Phase-wise execution plan</option>
+            <option>Tender discovery and analysis</option>
+            <option>Tender filing</option>
             <option>Not sure yet</option>
           </select>
         </label>

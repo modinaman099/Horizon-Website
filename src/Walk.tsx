@@ -1,16 +1,16 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
-// one office floor, built in the order a real fit-out happens; each frame fades in over the one before
-export const FRAMES = ['Site', 'Marking', 'Framing', 'Electrical', 'HVAC', 'Civil', 'Paint', 'Glass', 'Lighting', 'Furnished']
-// scroll progress where each frame starts fading in (frame 1 is the base)
-const AT = FRAMES.map((_, i) => (i === 0 ? 0 : 0.08 + (i - 1) * 0.078))
+/** Scroll progress at which hero card i lands; the cards' CSS reads the same number as --a. */
+export const at = (i: number) => 0.1 + i * 0.095
 
+/** The finished room, pinned while the page scrolls. --p (0 to 1) drives everything laid over it. */
 export default function Walk({ children }: { children: ReactNode }) {
   const sec = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const el = sec.current
     if (!el) return
+    const cards = [...el.querySelectorAll('.hc')]
     let raf = 0
     const update = () => {
       raf = 0
@@ -19,6 +19,8 @@ export default function Walk({ children }: { children: ReactNode }) {
       const p = run > 0 ? Math.min(1, Math.max(0, -r.top / run)) : 0
       el.style.setProperty('--p', p.toFixed(4))
       el.dataset.beat = p < 0.1 ? '1' : p > 0.82 ? '3' : '2'
+      // a card that has not landed is invisible, so keep it out of the tab order too
+      cards.forEach((c, i) => c.classList.toggle('on', p > at(i)))
       document.documentElement.classList.toggle('on-paper', r.bottom < 70)
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(update) }
@@ -36,19 +38,17 @@ export default function Walk({ children }: { children: ReactNode }) {
     <section ref={sec} className="walk" id="top">
       <div className="walk-stage">
         <div className="walk-cam">
-          {FRAMES.map((f, i) => (
-            <img
-              key={f}
-              className="walk-frame"
-              style={{ '--a': AT[i] } as CSSProperties}
-              src={`./build/s${i + 1}-1600.jpg`}
-              srcSet={`./build/s${i + 1}-960.jpg 960w, ./build/s${i + 1}-1600.jpg 1536w`}
-              sizes="(orientation: portrait) 180vh, 100vw"
-              alt={i === 0 ? 'An empty concrete office floor, before the fit-out starts.' : ''}
-              fetchPriority={i === 0 ? 'high' : 'low'}
-              decoding="async"
-            />
-          ))}
+          {/* A public-domain (CC0) photo by Breather, not our own project: swap public/build/hero-*.jpg for a real render.
+              Source: https://commons.wikimedia.org/wiki/File:21_Poland_St,_London,_United_Kingdom_(Unsplash).jpg */}
+          <img
+            className="walk-frame"
+            src="./build/hero-1920.jpg"
+            srcSet="./build/hero-960.jpg 960w, ./build/hero-1920.jpg 1920w"
+            sizes="(orientation: portrait) 180vh, 100vw"
+            alt="A bright, finished interior: a sofa, a long table and tall windows under exposed ducts."
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
         <div className="walk-shade" aria-hidden="true" />
         {children}
