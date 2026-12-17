@@ -82,11 +82,20 @@ const CARDS: { cap: string; side: string; cards: [Kind, string][] }[] = [
 
 const LOOP = ['You tell us what you need', 'Our system drafts it', 'A professional audits and signs it', 'You get finished work']
 
-const OPTIONS: [string, string, boolean][] = [
-  ['Hire someone experienced', 'High salary, paid whether you have projects or not. Hard to earn it back.', false],
-  ['Train a newcomer', 'Months of training. Slow, makes mistakes, and can leave any day.', false],
-  ['Freelancers and people you know', 'Available when they are available. Nobody checks the work.', false],
-  ['Horizon', 'A per-project rate. Every deliverable checked and signed by a professional. Nobody to hire, train or lose.', true],
+// the three ways a firm holds a bid team together
+const WAYS: [string, string][] = [
+  ['Hire someone experienced', 'High salary, paid whether you have projects or not. Hard to earn it back.'],
+  ['Train a newcomer', 'Months of training. Slow, makes mistakes, and can leave any day.'],
+  ['Freelancers and people you know', 'Available when they are available. Nobody checks the work.'],
+]
+
+// one bid passing down the line: [sample, its name as on the hero cards, what it gives the next sheet]
+const CHAIN: [Kind, string, string][] = [
+  ['find', 'Matched tenders', 'give the scope'],
+  ['plan', 'Drawing sheet', 'gives the quantities'],
+  ['buy', 'Vendor comparison', 'gives the rates'],
+  ['boq', 'Priced BOQ', 'gives the price bid'],
+  ['file', 'Tender pack', 'ready to sign and upload'],
 ]
 
 function Head({ label }: { label: string }) {
@@ -276,19 +285,43 @@ export default function App() {
             Designers, MEP engineers, 3D artists, quantity surveyors, and someone to chase vendors and fill the bid.
             Most firms hold that together in one of three ways. Or you just send it to us.
           </p>
-          <ul className="cost">
-            {OPTIONS.map(([t, d, us], i) => (
-              <li key={t} className={us ? 'cost-us' : undefined} data-reveal style={{ transitionDelay: `${i * 70}ms` }}>
-                {us && <Mark className="cost-mark" />}
-                <h3>{t}</h3>
-                <p>{d}</p>
+          <div className="ways" data-reveal>
+            <ul className="ways-list">
+              {WAYS.map(([t, d]) => (
+                <li key={t}>
+                  <h3>{t}</h3>
+                  <p>{d}</p>
+                </li>
+              ))}
+            </ul>
+            <div className="ways-us">
+              <Mark className="ways-mark" />
+              <div>
+                <h3>Horizon</h3>
+                <p>
+                  A per-project rate. Every deliverable checked and signed by a professional. Nobody to hire, train or
+                  lose.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <h3 className="chain-head" data-reveal>
+            One team does all of it, so nothing is lost on the way.
+          </h3>
+          {/* each sheet opens its full-size sample above */}
+          <ol className="chain" data-reveal>
+            {CHAIN.map(([kind, name, gives]) => (
+              <li key={kind}>
+                <a className="chain-sheet" href={`#get-${kind}`}>
+                  <Sample kind={kind} className="fig" />
+                </a>
+                <p className="chain-cap">
+                  <b>{name}</b> {gives}
+                </p>
               </li>
             ))}
-          </ul>
-          <p className="cost-after" data-reveal>
-            The drawings feed the estimate, the estimate feeds the BOQ, and the BOQ feeds the tender file. One team
-            does all of it, so nothing is lost on the way.
-          </p>
+          </ol>
         </div>
       </section>
 

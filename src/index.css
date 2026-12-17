@@ -94,7 +94,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .btn-light { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .btn-light:hover { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--paper); }
 
-.btn:focus-visible, .nav a:focus-visible, .hc:focus-visible, .who button:focus-visible {
+.btn:focus-visible, .nav a:focus-visible, .hc:focus-visible, .chain-sheet:focus-visible, .who button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -706,20 +706,53 @@ footer .credit a { color: rgba(244, 241, 235, 0.72); }
 /* ---------------------------------------------------------- services */
 .s-desc { margin-top: 8px; max-width: 42ch; color: var(--ink-70); font-size: 0.98rem; }
 
-/* -------------------------------------------------------------- cost */
-.cost { display: grid; gap: 0; margin-top: clamp(30px, 6vh, 52px); }
-.cost li { padding: 22px 0; border-top: 1px solid var(--rule); }
-.cost li p { margin-top: 8px; color: var(--ink-70); max-width: 34ch; }
-.cost h3 { font-size: clamp(1.1rem, 2.4vw, 1.3rem); }
-.cost .cost-us { margin-top: 12px; padding: 24px 22px; border: 0; border-radius: 4px; background: var(--ink); color: var(--paper); }
-.cost .cost-us p { color: rgba(244, 241, 235, 0.78); }
-.cost-mark { width: 42px; color: var(--accent-soft); margin-bottom: 14px; }
-.cost-after { margin-top: clamp(26px, 5vh, 44px); max-width: 52ch; font-size: clamp(1.02rem, 2.2vw, 1.15rem); }
+/* --------------------------------------------------- for contractors */
+/* the three usual ways are quiet rows; ours is the one solid block beside them */
+.ways { display: grid; gap: 16px; margin-top: clamp(30px, 6vh, 52px); }
+.ways-list li { padding: 20px 0; border-top: 1px solid var(--rule); }
+.ways-list li:last-child { border-bottom: 1px solid var(--rule); }
+.ways h3 { font-size: clamp(1.1rem, 2.4vw, 1.3rem); }
+.ways p { margin-top: 8px; max-width: 38ch; color: var(--ink-70); }
+.ways-us { display: grid; gap: 22px; padding: 24px 22px; border-radius: 4px; background: var(--ink); color: var(--paper); }
+.ways .ways-us p { color: rgba(244, 241, 235, 0.78); }
+.ways-mark { width: 54px; color: var(--accent-soft); }
+
+/* one bid passing down the line: each sheet points at the next */
+.chain-head { margin-top: clamp(48px, 9vh, 92px); max-width: 24ch; font-size: clamp(1.4rem, 3vw, 2rem); letter-spacing: -0.03em; }
+.chain { --gap: 34px; display: grid; gap: var(--gap); margin-top: clamp(24px, 4vh, 36px); }
+.chain li { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 18px; align-items: center; }
+.chain-sheet { position: relative; display: block; }
+.chain-cap { color: var(--ink-70); font-size: 0.95rem; line-height: 1.35; }
+.chain-cap b { display: block; color: var(--ink); font-size: 1.05rem; letter-spacing: -0.012em; }
+
+/* the connector: a line across the gap, ending in the same open arrow the loop diagram uses */
+.chain li:not(:last-child) .chain-sheet::before,
+.chain li:not(:last-child) .chain-sheet::after { content: ''; position: absolute; }
+.chain .chain-sheet::before { left: 50%; top: calc(100% + 6px); height: calc(var(--gap) - 12px); border-left: 1px solid var(--ink-45); }
+.chain .chain-sheet::after {
+  left: calc(50% - 3.5px);
+  top: calc(100% + var(--gap) - 14px);
+  width: 7px;
+  height: 7px;
+  border: solid var(--ink-45);
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+}
 
 @media (min-width: 760px) {
-  .cost { grid-template-columns: repeat(4, 1fr); gap: 0 26px; align-items: stretch; }
-  .cost li { padding: 26px 0 0; }
-  .cost .cost-us { margin-top: 0; padding: 26px 24px; }
+  .ways { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 44px; }
+  .ways-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; align-items: baseline; padding: 24px 0; }
+  .ways-list p { margin-top: 0; }
+  /* the mark sits at the top of the block and the offer at its foot */
+  .ways-us { align-content: space-between; padding: 28px; }
+}
+
+/* five sheets side by side need the room; a tablet keeps the phone's column */
+@media (min-width: 1000px) {
+  .chain { --gap: 46px; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .chain li { grid-template-columns: none; gap: 14px; align-content: start; }
+  .chain .chain-sheet::before { left: calc(100% + 8px); top: 50%; width: calc(var(--gap) - 16px); height: 0; border-left: 0; border-top: 1px solid var(--ink-45); }
+  .chain .chain-sheet::after { left: calc(100% + var(--gap) - 16px); top: calc(50% - 3.5px); rotate: -45deg; }
 }
 
 /* ------------------------------------------------------------ reveals */
