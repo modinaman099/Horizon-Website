@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import Glyph, { type Kind } from './Glyph'
-import LoopDiagram from './LoopDiagram'
+import Line from './Line'
 import Walk, { at } from './Walk'
 import Sample, { hasSample } from './Sample'
 
@@ -252,25 +252,21 @@ export default function App() {
           <h2 className="measure" data-reveal>
             Made by our system. Audited by a professional.
           </h2>
-          <div className="loop-wrap">
-            <div>
-              <ol className="loop">
-                {LOOP.map((l, i) => (
-                  <li key={l} data-reveal style={{ transitionDelay: `${i * 70}ms`, animationDelay: `${i * 2.25}s` }}>
-                    <span className="loop-no">{i + 1}</span>
-                    <span className="loop-name">{l}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="loop-back" data-reveal>
-                <span aria-hidden="true">&#8630;</span> Every check is documented, so the next job is better.
-              </p>
-            </div>
-            <div className="loop-fig" data-reveal>
-              <LoopDiagram className="loop-svg" />
-              <Mark className="loop-mark" />
-            </div>
-          </div>
+          {/* the line draws itself across the four steps, one after the other */}
+          <ol className="loop">
+            {LOOP.map((l, i) => (
+              <li key={l} style={{ '--i': i } as CSSProperties}>
+                <Line step={i} />
+                <p>
+                  <span className="loop-no">{i + 1}</span>
+                  <span className="loop-name">{l}</span>
+                </p>
+              </li>
+            ))}
+          </ol>
+          <p className="loop-back" data-reveal>
+            <span aria-hidden="true">&#8630;</span> Every check is documented, so the next job is better.
+          </p>
         </div>
       </section>
 
